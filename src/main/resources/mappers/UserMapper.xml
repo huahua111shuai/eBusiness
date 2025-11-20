@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ch.ebusiness.repository.UserMapper">
+    <resultMap id="UserResultMap" type="User">
+        <id column="id" property="id"/>
+        <result column="email" property="email"/>
+        <result column="password" property="password"/>
+        <result column="username" property="username"/>
+    </resultMap>
+
+    <select id="selectByEmail" parameterType="String" resultMap="UserResultMap">
+        SELECT * FROM user WHERE email = #{email}
+    </select>
+
+    <select id="selectById" parameterType="Integer" resultMap="UserResultMap">
+        SELECT * FROM user WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="User" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user (email, password, username) VALUES (#{email}, #{password}, #{username})
+    </insert>
+
+    <update id="update" parameterType="User">
+        UPDATE user SET
+                        password = #{password},
+                        username = #{username}
+        WHERE id = #{id}
+    </update>
+</mapper>

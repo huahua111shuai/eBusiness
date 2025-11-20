@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ch.ebusiness.repository.OperateLogMapper">
+    <resultMap id="OperateLogResultMap" type="OperateLog">
+        <id column="id" property="id"/>
+        <result column="adminId" property="adminId"/>
+        <result column="operation" property="operation"/>
+        <result column="detail" property="detail"/>
+        <result column="createTime" property="createTime"/>
+        <result column="adminName" property="adminName"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="OperateLog" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO operate_log (adminId, operation, detail, createTime)
+        VALUES (#{adminId}, #{operation}, #{detail}, #{createTime})
+    </insert>
+
+    <select id="selectAll" resultMap="OperateLogResultMap">
+        SELECT ol.*, a.username AS adminName
+        FROM operate_log ol
+                 LEFT JOIN admin a ON ol.adminId = a.id
+        ORDER BY ol.createTime DESC
+    </select>
+</mapper>

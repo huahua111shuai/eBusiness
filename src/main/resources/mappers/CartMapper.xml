@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ch.ebusiness.repository.CartMapper">
+    <resultMap id="CartResultMap" type="com.ch.ebusiness.entity.Cart">
+        <id property="id" column="id"/>
+        <result property="userId" column="userId"/>
+        <result property="goodsId" column="goodsId"/>
+        <result property="num" column="num"/>
+        <!-- 关联商品信息：修正price为discountPrice的映射 -->
+        <association property="goods" javaType="com.ch.ebusiness.entity.Goods">
+            <id property="id" column="gid"/>
+            <result property="name" column="name"/>
+            <result property="discountPrice" column="discountPrice"/> <!-- 修正：映射到折扣价 -->
+            <result property="originalPrice" column="originalPrice"/> <!-- 补充原价映射 -->
+            <result property="img" column="img"/>
+            <result property="typeId" column="typeId"/>
+            <result property="typeName" column="typeName"/>
+        </association>
+    </resultMap>
+
+    <!-- 查询用户购物车：删除g.price，替换为正确的discountPrice和originalPrice -->
+    <select id="selectByUserId" resultMap="CartResultMap">
+        SELECT
+        c.*,
+        g.id AS gid,
+        g.name AS name,
+        g.discountPrice AS discountPrice,  <!-- 修正：使用折扣价 -->
+        g.originalPrice AS originalPrice,  <!-- 补充原价 -->
+        g.img AS img,
+        g.typeId AS typeId,
+        t.name AS typeName
+        FROM cart c
+        LEFT JOIN goods g ON c.goodsId = g.id
+        LEFT JOIN type t ON g.typeId = t.id
+        WHERE c.userId = #{userId}
+    </select>
+
+    <select id="selectById" parameterType="Integer" resultMap="CartResultMap">
+        SELECT
+        c.*,
+        g.id AS gid,
+        g.name AS name,
+        g.discountPrice AS discountPrice,  <!-- 修正：使用折扣价 -->
+        g.originalPrice AS originalPrice,  <!-- 补充原价 -->
+        g.img AS img,
+        g.typeId AS typeId,
+        t.name AS typeName
+        FROM cart c
+        LEFT JOIN goods g ON c.goodsId = g.id
+        LEFT JOIN type t ON g.typeId = t.id
+        WHERE c.id = #{id}
+    </select>
+
+    <!-- 其他方法（insert/delete/update）不变 -->
+    <insert id="insert" parameterType="Cart" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO cart (userId, goodsId, num)
+        VALUES (#{userId}, #{goodsId}, #{num})
+    </insert>
+
+    <delete id="deleteById" parameterType="Integer">
+        DELETE FROM cart WHERE id = #{id}
+    </delete>
+
+    <delete id="deleteByUserId" parameterType="Integer">
+        DELETE FROM cart WHERE userId = #{userId}
+    </delete>
+
+    <update id="updateNum">
+        UPDATE cart SET num = #{num} WHERE id = #{id}
+    </update>
+</mapper>

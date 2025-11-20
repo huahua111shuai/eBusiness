@@ -1,0 +1,110 @@
+<div th:replace="admin/layout :: html">
+
+    <!-- 注意：这里直接写内容，不要加 th:fragment="content"（你环境会出错） -->
+    <div class="main-content">
+
+        <!-- 页面标题 + 添加按钮 -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">商品管理</h4>
+            <a th:href="@{/admin/toAddGoods}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> 添加商品
+            </a>
+        </div>
+
+        <!-- 数据加载成功提示（调试用，可删） -->
+        <div class="alert alert-success mb-3" th:if="${goodsList != null}">
+            成功加载 <strong th:text="${#lists.size(goodsList)}"></strong> 条商品数据
+        </div>
+
+        <!-- 商品表格 -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table-light">
+                        <tr>
+                            <th width="6%">ID</th>
+                            <th width="12%">图片</th>
+                            <th width="22%">商品名称</th>
+                            <th width="10%">类型</th>
+                            <th width="9%">原价</th>
+                            <th width="9%">售价</th>
+                            <th width="8%">库存</th>
+                            <th width="8%">状态</th>
+                            <th width="16%">操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="goods : ${goodsList}">
+                            <td th:text="${goods.id}">1</td>
+                            <td>
+                                <img th:src="@{${goods.img}}"
+                                     alt="商品图片"
+                                     style="width:60px;height:60px;object-fit:cover;border-radius:4px;"
+                                     onerror="this.src='https://via.placeholder.com/60?text=无图'">
+                            </td>
+                            <td>
+                                <div style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"
+                                     th:text="${goods.name}"
+                                     th:title="${goods.name}">
+                                    长名称商品...
+                                </div>
+                            </td>
+                            <td th:text="${goods.typeName ?: '未分类'}">手机</td>
+                            <td th:text="'¥' + ${goods.originalPrice}">999.00</td>
+                            <td class="text-danger fw-bold" th:text="'¥' + ${goods.discountPrice}">799.00</td>
+                            <td th:text="${goods.stock}">999</td>
+                            <td>
+                                <span class="badge fs-6"
+                                      th:classappend="${goods.status == 1} ? 'bg-success' : 'bg-secondary'"
+                                      th:text="${goods.status == 1} ? '上架' : '下架'">
+                                    上架
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <!-- 修改 -->
+                                    <a th:href="@{/admin/goods/toUpdate/{id}(id=${goods.id})}"
+                                       class="btn btn-outline-primary">
+                                        <i class="bi bi-pencil"></i> 修改
+                                    </a>
+
+                                    <!-- 上架/下架切换（如果你有这个接口） -->
+                                    <form th:action="@{|/admin/goods/changeStatus/${goods.id}|}"
+                                          method="post" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm"
+                                                th:classappend="${goods.status == 1} ? 'btn-outline-warning' : 'btn-outline-success'"
+                                                th:text="${goods.status == 1} ? '下架' : '上架'"
+                                                onclick="return confirm('确定要' + this.textContent + '此商品吗？')">
+                                            上架
+                                        </button>
+                                    </form>
+
+                                    <!-- 删除 -->
+                                    <form th:action="@{|/admin/goods/delete/${goods.id}|}"
+                                          method="post" style="display:inline;"
+                                          onsubmit="return confirm('确定要删除【[[${goods.name}]]】吗？删除后无法恢复！')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> 删除
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 无商品时的友好提示 -->
+        <div th:if="${goodsList == null or #lists.isEmpty(goodsList)}" class="text-center py-5 mt-5">
+            <i class="bi bi-box-seam display-1 text-muted"></i>
+            <p class="mt-4 text-muted fs-4">暂无商品数据</p>
+            <a th:href="@{/admin/toAddGoods}" class="btn btn-primary btn-lg px-5">
+                <i class="bi bi-plus-circle"></i> 立即添加商品
+            </a>
+        </div>
+
+    </div>
+</div>

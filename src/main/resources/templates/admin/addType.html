@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>添加类型</title>
+    <style>
+        .card {
+            border: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-radius: 8px;
+        }
+        .card-body {
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="admin/layout :: html">    <div th:fragment="content">
+        <div class="card w-75">
+            <div class="card-body">
+                <h5 class="card-title mb-4">添加商品类型</h5>
+
+                <form action="/admin/type/insert" method="post">
+                    <div class="mb-3">
+                        <label for="typeName" class="form-label">类型名称</label>
+                        <input type="text" class="form-control" id="typeName" name="name"
+                               placeholder="例如：手机、服装" required>
+                        <div class="form-text">请输入唯一的类型名称，不可重复</div>
+                    </div>
+
+                    <div th:if="${message}" class="alert alert-danger" role="alert" th:text="${message}"></div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">提交</button>
+                        <a href="/admin/type/selectAll" class="btn btn-secondary">返回列表</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

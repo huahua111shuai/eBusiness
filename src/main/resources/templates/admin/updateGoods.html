@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>编辑商品</title>
+    <style>
+        .form-control:focus {
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+            border-color: #86b7fe;
+        }
+        .btn-primary {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="admin/layout :: html">    <div th:fragment="content">
+        <h4 class="mb-4">编辑商品</h4>
+        <form action="/admin/goods/update" method="post" enctype="multipart/form-data" class="mt-3">
+            <!-- 隐藏ID用于更新标识 -->
+            <input type="hidden" name="id" th:value="${goods.id}">
+
+            <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">商品名称</label>
+                <div class="col-sm-10">
+                    <input type="text" class="form-control" name="name" th:value="${goods.name}" required>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">商品类型</label>
+                <div class="col-sm-10">
+                    <select class="form-select" name="typeId" required>
+                        <option value="">请选择类型</option>
+                        <option th:each="type : ${typeList}"
+                                th:value="${type.id}"
+                                th:text="${type.name}"
+                                th:selected="${type.id == goods.typeId}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">原价</label>
+                <div class="col-sm-10">
+                    <input type="number" step="0.01" min="0" class="form-control"
+                           name="originalPrice" th:value="${goods.originalPrice}" required>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">折扣价</label>
+                <div class="col-sm-10">
+                    <input type="number" step="0.01" min="0" class="form-control"
+                           name="discountPrice" th:value="${goods.discountPrice}" required>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">库存</label>
+                <div class="col-sm-10">
+                    <input type="number" min="0" class="form-control"
+                           name="stock" th:value="${goods.stock}" required>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">当前图片</label>
+                <div class="col-sm-10">
+                    <img th:src="${goods.img}" width="100" height="100" th:if="${goods.img}"
+                         class="rounded border mb-2">
+                    <p class="text-muted small">不重新上传则保持原图片</p>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">更换图片</label>
+                <div class="col-sm-10">
+                    <input type="file" class="form-control" name="file" accept="image/*">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label class="col-sm-2 col-form-label">商品状态</label>
+                <div class="col-sm-10">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="status" value="1"
+                               th:checked="${goods.status == 1}">
+                        <label class="form-check-label">上架</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="status" value="0"
+                               th:checked="${goods.status == 0}">
+                        <label class="form-check-label">下架</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-sm-10 offset-sm-2">
+                    <button type="submit" class="btn btn-primary">保存修改</button>
+                    <a href="/admin/goods/selectAll" class="btn btn-secondary ms-2">取消</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

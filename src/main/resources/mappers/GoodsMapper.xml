@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ch.ebusiness.repository.GoodsMapper">
+    <!-- 查询所有商品（用于管理员页面） -->
+    <select id="selectAll" resultType="com.ch.ebusiness.entity.Goods">
+        SELECT
+            g.*,
+            g.typeId AS typeId,
+            t.name AS typeName
+        FROM goods g
+                 LEFT JOIN type t ON g.typeId = t.id
+        ORDER BY g.id DESC
+    </select>
+
+    <!-- 查询在售商品（明确通过typeId关联类型表） -->
+    <select id="selectOnSale" resultType="com.ch.ebusiness.entity.Goods">
+        SELECT
+        g.*,
+        g.typeId AS typeId,
+        t.name AS typeName
+        FROM goods g
+        LEFT JOIN type t ON g.typeId = t.id
+        WHERE g.status = 1  <!-- 1表示在售 -->
+        ORDER BY g.id DESC
+    </select>
+
+    <!-- 根据ID查询商品 -->
+    <select id="selectById" parameterType="Integer" resultType="com.ch.ebusiness.entity.Goods">
+        SELECT
+            g.*,
+            g.typeId AS typeId,
+            t.name AS typeName
+        FROM goods g
+                 LEFT JOIN type t ON g.typeId = t.id
+        WHERE g.id = #{id}
+    </select>
+
+    <!-- 扣减库存 -->
+    <update id="reduceStock">
+        UPDATE goods
+        SET stock = stock - #{num}
+        WHERE id = #{id} AND stock >= #{num}
+    </update>
+
+    <!-- 新增商品 -->
+    <insert id="insert" parameterType="com.ch.ebusiness.entity.Goods">
+        INSERT INTO goods (name, originalPrice, discountPrice, stock, status, typeId, img)
+        VALUES (#{name}, #{originalPrice}, #{discountPrice}, #{stock}, #{status}, #{typeId}, #{img})
+    </insert>
+
+    <!-- 更新商品 -->
+    <update id="update" parameterType="com.ch.ebusiness.entity.Goods">
+        UPDATE goods
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="originalPrice != null">originalPrice = #{originalPrice},</if>
+            <if test="discountPrice != null">discountPrice = #{discountPrice},</if>
+            <if test="stock != null">stock = #{stock},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="typeId != null">typeId = #{typeId},</if>
+            <if test="img != null">img = #{img},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除商品 -->
+    <delete id="deleteById" parameterType="Integer">
+        DELETE FROM goods WHERE id = #{id}
+    </delete>
+
+    <!-- 搜索商品 -->
+    <select id="search" parameterType="String" resultType="com.ch.ebusiness.entity.Goods">
+        SELECT
+            g.*,
+            t.name AS typeName
+        FROM goods g
+                 LEFT JOIN type t ON g.typeId = t.id
+        WHERE g.name LIKE CONCAT('%', #{keyword}, '%')
+    </select>
+
+    <!-- 根据类型ID查询商品 -->
+    <select id="selectByTypeId" parameterType="Integer" resultType="com.ch.ebusiness.entity.Goods">
+        SELECT
+            g.*,
+            t.name AS typeName
+        FROM goods g
+                 LEFT JOIN type t ON g.typeId = t.id
+        WHERE g.typeId = #{typeId} AND g.status = 1
+    </select>
+</mapper>

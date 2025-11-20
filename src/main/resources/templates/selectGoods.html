@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品管理</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .sidebar {
+            height: 100vh;
+            background-color: #2c3e50;
+            padding-top: 2rem;
+            position: sticky;
+            top: 0;
+        }
+        .sidebar-item {
+            padding: 0.75rem 1.5rem;
+            color: white;
+            transition: background-color 0.2s;
+        }
+        .sidebar-item:hover, .sidebar-item.active {
+            background-color: #1a252f;
+            text-decoration: none;
+        }
+        .sidebar-item a {
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .main-content {
+            padding: 2rem;
+        }
+        .table-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .action-btn {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <!-- 左侧侧边栏 -->
+        <div class="col-md-2 p-0">
+            <div class="sidebar">
+                <div class="sidebar-item text-center mb-4">
+                    <h4 class="text-white">电商管理系统</h4>
+                </div>
+                <div class="sidebar-item">
+                    <a th:href="@{/admin/index}">
+                        <i class="bi bi-speedometer2"></i> 后台首页
+                    </a>
+                </div>
+                <div class="sidebar-item active">
+                    <a th:href="@{/admin/goods/select}">
+                        <i class="bi bi-box-seam"></i> 商品管理
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a th:href="@{/admin/type/select}">
+                        <i class="bi bi-tags"></i> 类型管理
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a th:href="@{/admin/order/select}">
+                        <i class="bi bi-receipt"></i> 订单管理
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a th:href="@{/admin/log/selectAll}">
+                        <i class="bi bi-journal-text"></i> 操作日志
+                    </a>
+                </div>
+                <div class="sidebar-item">
+                    <a th:href="@{/admin/adminInfo}">
+                        <i class="bi bi-person-badge"></i> 管理员信息
+                    </a>
+                </div>
+                <div class="sidebar-item mt-5">
+                    <a th:href="@{/admin/logout}">
+                        <i class="bi bi-box-arrow-right"></i> 退出登录
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧主内容 -->
+        <div class="col-md-10 main-content">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3>商品管理</h3>
+                <a th:href="@{/admin/goods/toAdd}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> 添加商品
+                </a>
+            </div>
+
+            <!-- 搜索栏 -->
+            <form th:action="@{/admin/goods/select}" method="get" class="mb-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <input type="text" class="form-control" name="keyword" placeholder="搜索商品名称" th:value="${keyword}">
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" name="typeId">
+                            <option value="">所有分类</option>
+                            <option th:each="type : ${typeList}" th:value="${type.id}" th:text="${type.name}" th:selected="${typeId == type.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-secondary w-100">搜索</button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- 商品表格 -->
+            <div class="card">
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>商品图片</th>
+                            <th>商品名称</th>
+                            <th>所属分类</th>
+                            <th>原价</th>
+                            <th>售价</th>
+                            <th>库存</th>
+                            <th>操作</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="goods : ${goodsList}">
+                            <td th:text="${goods.id}"></td>
+                            <td>
+                                <img th:src="${goods.img}" class="img-fluid" style="width: 50px; height: 50px; object-fit: contain;" th:alt="${goods.name}">
+                            </td>
+                            <td th:text="${goods.name}"></td>
+                            <td th:text="${goods.typeName}"></td>
+                            <td th:text="${'¥' + goods.originalPrice}"></td>
+                            <td th:text="${'¥' + goods.discountPrice}"></td>
+                            <td th:text="${goods.stock}"></td>
+                            <td class="table-actions">
+                                <a th:href="@{/admin/goods/toUpdate/{id}(id=${goods.id})}" class="btn btn-sm btn-outline-primary action-btn">修改</a>
+                                <button class="btn btn-sm btn-outline-danger action-btn" th:data-id="${goods.id}">删除</button>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 无数据提示 -->
+            <div th:if="${goodsList.isEmpty()}" class="text-center py-5">
+                <p class="text-muted">暂无商品数据</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ch.ebusiness.repository.OrderItemMapper">
+    <resultMap id="OrderItemResultMap" type="OrderItem">
+        <id column="id" property="id"/>
+        <result column="orderId" property="orderId"/>
+        <result column="goodsId" property="goodsId"/>
+        <result column="num" property="num"/>
+        <result column="price" property="price"/>
+        <association property="goods" column="goodsId" select="com.ch.ebusiness.repository.GoodsMapper.selectById"/>
+    </resultMap>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO order_item (orderId, goodsId, num, price)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.orderId}, #{item.goodsId}, #{item.num}, #{item.price})
+        </foreach>
+    </insert>
+
+    <select id="selectByOrderId" parameterType="Integer" resultMap="OrderItemResultMap">
+        SELECT * FROM order_item WHERE orderId = #{orderId}
+    </select>
+</mapper>

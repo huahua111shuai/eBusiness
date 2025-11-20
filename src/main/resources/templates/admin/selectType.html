@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>类型管理</title>
+    <style>
+        .table-hover tbody tr:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="admin/layout :: html">    <div th:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4>商品类型列表</h4>
+            <a href="/admin/type/toAdd" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle"></i> 添加类型
+            </a>
+        </div>
+
+        <table class="table table-bordered table-hover">
+            <thead class="table-light">
+            <tr>
+                <th>ID</th>
+                <th>类型名称</th>
+                <th>商品数量</th>
+                <th>创建时间</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="type : ${typeList}">
+                <td th:text="${type.id}"></td>
+                <td th:text="${type.name}"></td>
+                <td th:text="${type.goodsCount ?: 0}"></td>
+                <td th:text="${#dates.format(type.createTime, 'yyyy-MM-dd HH:mm')}"></td>
+                <td>
+                    <a th:href="@{/admin/type/toUpdate/{id}(id=${type.id})}"
+                       class="btn btn-sm btn-info">编辑</a>
+                    <a th:href="@{/admin/type/delete/{id}(id=${type.id})}"
+                       class="btn btn-sm btn-danger"
+                       onclick="return confirm('删除后该类型下的商品将无法关联，确定删除？')">删除</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 引入图标库（用于"添加"按钮的+图标） -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+</body>
+</html>

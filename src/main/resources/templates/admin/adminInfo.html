@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>管理员信息 - 电商管理系统</title>
+</head>
+<body>
+<div th:replace="admin/layout :: html">    <div th:fragment="content" class="main-content">
+        <div class="container-fluid">
+            <h3 class="mb-4">管理员信息</h3>
+
+            <div class="row g-4">
+                <!-- 基本信息 -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">基本信息</div>
+                        <div class="card-body">
+                            <table class="table">
+                                <tr>
+                                    <th width="30%">ID</th>
+                                    <td th:text="${admin.id}"></td>
+                                </tr>
+                                <tr>
+                                    <th>用户名</th>
+                                    <td th:text="${admin.username}"></td>
+                                </tr>
+                                <tr>
+                                    <th>创建时间</th>
+                                    <td th:text="${#dates.format(admin.createTime, 'yyyy-MM-dd HH:mm')}"></td>
+                                </tr>
+                                <tr>
+                                    <th>最后登录</th>
+                                    <td th:text="${admin.lastLoginTime != null ? #dates.format(admin.lastLoginTime, 'yyyy-MM-dd HH:mm') : '未登录'}"></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 密码修改 -->
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">修改密码</div>
+                        <div class="card-body">
+                            <!-- 错误提示 -->
+                            <div th:if="${message}" class="alert alert-danger mb-3" role="alert" th:text="${message}"></div>
+
+                            <form th:action="@{/admin/updatePwd}" method="post" class="w-100">
+                                <div class="mb-3">
+                                    <label for="oldPwd" class="form-label">原密码 <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" id="oldPwd" name="oldPwd" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="newPwd" class="form-label">新密码 <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" id="newPwd" name="newPwd" minlength="6" required>
+                                    <div class="form-text">密码长度至少6位</div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirmPwd" class="form-label">确认新密码 <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" id="confirmPwd" name="confirmPwd" minlength="6" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">确认修改</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

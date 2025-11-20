@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>操作日志</title>
+    <style>
+        .table-responsive {
+            overflow-x: auto;
+        }
+        .badge {
+            padding: 0.35em 0.65em;
+            font-size: 0.75em;
+        }
+        .badge-primary {
+            background-color: #0d6efd;
+        }
+        .badge-success {
+            background-color: #198754;
+        }
+        .badge-danger {
+            background-color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="admin/layout :: html">    <div th:fragment="content">
+        <h4 class="mb-4">操作日志记录</h4>
+
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>操作人</th>
+                    <th>操作类型</th>
+                    <th>操作详情</th>
+                    <th>操作时间</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="log : ${logList}">
+                    <td th:text="${log.id}"></td>
+                    <td th:text="${log.adminName}"></td>
+                    <td>
+                                <span class="badge"
+                                      th:classappend="${log.operation == '新增' ? 'badge-success' :
+                                                       (log.operation == '修改' ? 'badge-primary' : 'badge-danger')}"
+                                      th:text="${log.operation}"></span>
+                    </td>
+                    <td th:text="${log.detail}"></td>
+                    <td th:text="${#dates.format(log.createTime, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
